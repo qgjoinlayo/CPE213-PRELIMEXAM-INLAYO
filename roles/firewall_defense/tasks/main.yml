@@ -1,0 +1,29 @@
+---
+# tasks file for roles/firewall_defense
+---
+- name: install UFW
+apt:
+  name: ufw
+  state: present
+  update_cache: yes
+
+- name: Set default deny incoming
+ufw:
+  direction: incoming
+  policy: deny
+
+- name: Allow allowed ports with rate limiting
+ufw:
+  rule: limit
+  port: "{{ item }}"
+  proto: tcp
+loop: "{{ allowed_ports}}"
+
+- name: Enable UFW
+ufw:
+  state: enabled
+
+- name: Panic mode - deny all
+ufw:
+  state: enabled
+when: panic_mode
